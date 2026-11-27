@@ -9,7 +9,8 @@ import {Footer} from './components/footer/footer';
   styleUrl: './app.css',
   templateUrl: './app.html',
   host: {
-    '[class]': "'relative block h-screen p-6 md:p-10 lg:p-14 overflow-auto'"
+    '[class]': "'relative block w-svw h-screen p-6 md:p-10 lg:p-14 overflow-y-auto overflow-x-hidden'"
+
   }
 
 })
