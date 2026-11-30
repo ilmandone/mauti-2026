@@ -8,7 +8,7 @@ import {MainState} from '../../state/main.state';
   selector: 'footer[mauti]',
   templateUrl: './footer.html',
   host: {
-    '[class]': "'absolute bottom-0 left-0 w-svw bg-red-200 overflow-x-hidden'",
+    '[class]': "'absolute bottom-0 left-0 w-svw overflow-x-hidden'",
   }
 })
 export class Footer {

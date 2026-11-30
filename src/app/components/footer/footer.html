@@ -1,11 +1,15 @@
 <div
   [class]="`
-    w-[200svw] p-6 md:p-9 lg:px-14 lg:py-13 bg-sky-200 flex justify-between transition-transform
-    duration-500 ease-[cubic-bezier(0.65,-0.15,0.795,0.035)]
+    w-[200svw] p-6 md:p-9 lg:px-14 lg:py-13 flex justify-between transition-transform
+    duration-500
+    ease-[cubic-bezier(0.15,-0.15,0.995,0.035)]
     ${isAbout() ? 'translate-x-[-100svw]' : ''}`
 ">
   <a [routerLink]="'/about'">About</a>
-  <app-theme-selector/>
+  <app-theme-selector [class]="`
+    pr-6 md:pr-9 lg:pr-14 translate-x-[-50%] transition-all duration-300
+    ${isAbout() ? 'translate-x-[50%] pr-0 pl-6 md:pl-9 lg:pl-14' : ''}
+  `"/>
   <a [routerLink]="'/main'">Main</a>
 </div>
 
