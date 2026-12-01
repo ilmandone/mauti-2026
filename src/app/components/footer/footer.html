@@ -1,8 +1,7 @@
 <div
   [class]="`
     w-[200svw] p-6 md:p-9 lg:px-14 lg:py-13 flex justify-between transition-transform
-    duration-500
-    ease-[cubic-bezier(0.15,-0.15,0.995,0.035)]
+    duration-500 ease-in
     ${isAbout() ? 'translate-x-[-100svw]' : ''}`
 ">
   <a [routerLink]="'/about'">About</a>
