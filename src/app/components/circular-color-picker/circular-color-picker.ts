@@ -13,74 +13,14 @@ import {
 @Component({
   selector: 'app-circular-color-picker',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div
-      class="wheel"
-      role="slider"
-      tabindex="0"
-      aria-label="Tonalità e saturazione"
-      [attr.aria-valuetext]="color()"
-      (pointerdown)="onPointer($event, true)"
-      (pointermove)="onPointer($event, false)"
-      (pointerup)="dragging = false"
-      (pointercancel)="dragging = false"
-      (keydown)="onKey($event)"
-    >
-      <div class="shade" [style.opacity]="1 - hsv().v"></div>
-      <span class="thumb main" [style.left.%]="thumb().x" [style.top.%]="thumb().y"
-            [style.background]="color()"></span>
-      <span class="thumb mirror" [style.left.%]="mirrorThumb().x" [style.top.%]="mirrorThumb().y"
-            [style.background]="complement()"></span>
-    </div>
-
-    <label class="value">
-      Luminosità
-      <input type="range" min="0" max="100" [value]="hsv().v * 100"
-             (input)="setValue(+$any($event.target).value / 100)" />
-    </label>
-
-    <div class="swatches">
-      <div class="swatch" [style.background]="color()"
-           [style.color]="readableOn(color())">
-        <strong>{{ color() }}</strong>
-        <span>Selezionato</span>
-      </div>
-      <div class="swatch" [style.background]="complement()"
-           [style.color]="readableOn(complement())">
-        <strong>{{ complement() }}</strong>
-        <span>Speculare · contrasto {{ contrast() }}:1</span>
-      </div>
-    </div>
-  `,
-  styles: `
-    :host { display: block; width: 260px; font: 14px/1.4 system-ui, sans-serif; color: #1f2430; }
-    .wheel {
-      position: relative; width: 260px; aspect-ratio: 1; border-radius: 50%;
-      background:
-        radial-gradient(circle closest-side, #fff, transparent),
-        conic-gradient(hsl(0 100% 50%), hsl(60 100% 50%), hsl(120 100% 50%),
-                       hsl(180 100% 50%), hsl(240 100% 50%), hsl(300 100% 50%), hsl(360 100% 50%));
-      touch-action: none; cursor: crosshair;
-      box-shadow: 0 0 0 1px #0002;
-    }
-    .wheel:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
-    .shade { position: absolute; inset: 0; border-radius: 50%; background: #000; pointer-events: none; }
-    .thumb {
-      position: absolute; width: 22px; height: 22px; border-radius: 50%;
-      border: 3px solid #fff; box-shadow: 0 0 0 1px #0006, 0 2px 4px #0004;
-      transform: translate(-50%, -50%); pointer-events: none;
-    }
-    .thumb.mirror { width: 14px; height: 14px; border-width: 2px; }
-    .value { display: grid; gap: 4px; margin-top: 16px; }
-    .value input { width: 100%; accent-color: #2563eb; }
-    .swatches { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
-    .swatch { display: grid; gap: 2px; padding: 12px; border-radius: 8px; box-shadow: 0 0 0 1px #0002; }
-    .swatch span { font-size: 12px; opacity: .85; }
-  `,
+  templateUrl: './circular-color-picker.html',
+  styleUrl: './circular-color-picker.css'
 })
 export class CircularColorPicker {
+
   /** Colore selezionato (hex). Supporta il two-way binding: [(color)]="..." */
   readonly color = model('#3b82f6');
+
   /** Emette il colore speculare ogni volta che cambia. */
   readonly complementChange = output<string>();
 
