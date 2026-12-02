@@ -1,7 +1,16 @@
-import {ChangeDetectionStrategy, Component, computed, effect, model, output, signal, untracked,} from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  linkedSignal,
+  model,
+  output,
+  untracked,
+} from '@angular/core';
 import {
   contrastOnWhite,
-  Hsv,
+  HSV,
   hsvToRgb,
   luminance,
   mirrorColor,
@@ -18,13 +27,33 @@ import {
 })
 export class CircularColorPicker {
 
-  /** Colore selezionato (hex). Supporta il two-way binding: [(color)]="..." */
+  // Input
   readonly color = model('#3b82f6');
 
-  /** Emette il colore speculare ogni volta che cambia. */
+  // Output
   readonly complementChange = output<string>();
 
-  protected readonly hsv = signal<Hsv>(rgbToHsv(...(parseHex('#3b82f6')!)));
+  /**
+   * HSV is the source of truth while interacting.
+   * When `color` changes, HSV is recomputed only if the hex really differs from
+   * the current one: this avoids losing hue/saturation (black, gray) and
+   * rounding jitter caused by the hsv -> hex -> hsv round trip.
+   */
+  protected readonly hsv = linkedSignal<string, HSV>({
+    source: this.color,
+    computation: (hex, previous) => {
+      const rgb = parseHex(hex);
+      if (!rgb) return previous?.value ?? {h: 0, s: 0, v: 0};
+      if (previous && toHex(hsvToRgb(previous.value)) === toHex(rgb)) {
+        return previous.value;
+      }
+      const next = rgbToHsv(...rgb);
+      // keep tone if color is black or gray
+      return previous && (next.s === 0 || next.v === 0)
+        ? {...next, h: previous.value.h}
+        : next;
+    }
+  });
   protected dragging = false;
 
   protected readonly mirror = computed(() => mirrorColor(this.hsv()));
@@ -32,23 +61,26 @@ export class CircularColorPicker {
   protected readonly contrast = computed(() =>
     contrastOnWhite(hsvToRgb(this.mirror())).toFixed(1));
 
-  protected readonly thumb = computed(() => this.position(this.hsv()));
-  protected readonly mirrorThumb = computed(() => this.position(this.mirror()));
+  protected readonly thumb = computed(() => this._position(this.hsv()));
+  protected readonly mirrorThumb = computed(() => this._position(this.mirror()));
+  protected readonly selectedTextColor = computed(() => this._readableOn(this.color()))
+  protected readonly complementTextColor = computed(() => this._readableOn(this.complement()))
 
   constructor() {
-    // HSV -> hex verso l'esterno
+    // HSV to hex
     effect(() => {
       const hex = toHex(hsvToRgb(this.hsv()));
       untracked(() => { if (hex !== this.color()) this.color.set(hex); });
     });
-    // hex dall'esterno -> HSV (solo se diverso da quello corrente)
+    // Hex to HSV (only if changed)
     effect(() => {
       const rgb = parseHex(this.color());
       if (!rgb) return;
       untracked(() => {
         if (toHex(hsvToRgb(this.hsv())) !== toHex(rgb)) {
           const next = rgbToHsv(...rgb);
-          // se il colore è grigio/nero, conserva la tonalità corrente
+
+          // keep tone if color is black or gray
           this.hsv.set(next.s === 0 || next.v === 0 ? { ...next, h: this.hsv().h } : next);
         }
       });
@@ -56,11 +88,7 @@ export class CircularColorPicker {
     effect(() => this.complementChange.emit(this.complement()));
   }
 
-  /** Posizione del cursore in % rispetto al cerchio (angolo orario da ore 12). */
-  private position({ h, s }: Hsv) {
-    const a = (h * Math.PI) / 180;
-    return { x: 50 + 50 * s * Math.sin(a), y: 50 - 50 * s * Math.cos(a) };
-  }
+  //#region Interactions
 
   protected onPointer(e: PointerEvent, start: boolean) {
     if (start) {
@@ -79,7 +107,7 @@ export class CircularColorPicker {
   protected onKey(e: KeyboardEvent) {
     const step = e.shiftKey ? 10 : 2;
     const c = this.hsv();
-    const moves: Record<string, Hsv> = {
+    const moves: Record<string, HSV> = {
       ArrowRight: { ...c, h: (c.h + step) % 360 },
       ArrowLeft: { ...c, h: (c.h - step + 360) % 360 },
       ArrowUp: { ...c, s: Math.min(1, c.s + step / 100) },
@@ -91,12 +119,30 @@ export class CircularColorPicker {
     }
   }
 
+  //#endregion
+
   protected setValue(v: number) {
     this.hsv.update(c => ({ ...c, v }));
   }
 
-  /** Testo bianco o scuro, a seconda di quale legge meglio sullo sfondo. */
-  protected readableOn(hex: string): string {
+  /**
+   * Keep text readable by the selected hex
+   * @param hex
+   * @protected
+   */
+  private _readableOn(hex: string): string {
     return luminance(parseHex(hex) ?? [0, 0, 0]) > 0.4 ? '#111827' : '#ffffff';
+  }
+
+  /**
+   * Cursor _position in selection circle
+   * @param param0
+   * @param param0.h
+   * @param param0.s
+   * @private
+   */
+  private _position({ h, s }: HSV) {
+    const a = (h * Math.PI) / 180;
+    return { x: 50 + 50 * s * Math.sin(a), y: 50 - 50 * s * Math.cos(a) };
   }
 }

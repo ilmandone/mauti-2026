@@ -1,12 +1,18 @@
 /** Contrasto minimo (WCAG AA, testo normale) del colore speculare su sfondo bianco. */
-const MIN_CONTRAST = 4.5;
+const MIN_CONTRAST = 2.5;
 
-export interface Hsv {
+export interface HSV {
   h: number;
   s: number;
   v: number
 } // h: 0-360, s/v: 0-1
-export function hsvToRgb({h, s, v}: Hsv): [number, number, number] {
+
+export const contrastOnWhite = (rgb: number[]) => 1.05 / (luminance(rgb) + 0.05);
+
+export const toHex = (rgb: number[]) =>
+  '#' + rgb.map(c => Math.round(c).toString(16).padStart(2, '0')).join('');
+
+export function hsvToRgb({h, s, v}: HSV): [number, number, number] {
   const f = (n: number) => {
     const k = (n + h / 60) % 6;
     return v - v * s * Math.max(0, Math.min(k, 4 - k, 1));
@@ -14,7 +20,7 @@ export function hsvToRgb({h, s, v}: Hsv): [number, number, number] {
   return [f(5) * 255, f(3) * 255, f(1) * 255];
 }
 
-export function rgbToHsv(r: number, g: number, b: number): Hsv {
+export function rgbToHsv(r: number, g: number, b: number): HSV {
   r /= 255;
   g /= 255;
   b /= 255;
@@ -28,9 +34,6 @@ export function rgbToHsv(r: number, g: number, b: number): Hsv {
   }
   return {h: (h * 60 + 360) % 360, s: max ? d / max : 0, v: max};
 }
-
-export const toHex = (rgb: number[]) =>
-  '#' + rgb.map(c => Math.round(c).toString(16).padStart(2, '0')).join('');
 
 export function parseHex(hex: string): [number, number, number] | null {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
@@ -47,14 +50,19 @@ export function luminance([r, g, b]: number[]): number {
   return 0.2126 * R + 0.7152 * G + 0.0722 * B;
 }
 
-export const contrastOnWhite = (rgb: number[]) => 1.05 / (luminance(rgb) + 0.05);
+
 
 /**
  * Colore speculare: tonalità opposta sulla ruota (+180°), stessa saturazione.
  * La luminosità viene abbassata finché il colore non è leggibile su fondo chiaro.
  */
-export function mirrorColor(base: Hsv): Hsv {
-  const mirror: Hsv = {h: (base.h + 180) % 360, s: base.s, v: base.v};
+/**
+ * Specular color: opposite tone on the wheel, same saturation
+ * Brightness lowered to keep the color readable on white background
+ * @param base
+ */
+export function mirrorColor(base: HSV): HSV {
+  const mirror: HSV = {h: (base.h + 180) % 360, s: base.s, v: base.v};
   while (contrastOnWhite(hsvToRgb(mirror)) < MIN_CONTRAST && mirror.v > 0.1) {
     mirror.v = Math.max(0.1, mirror.v - 0.02);
   }

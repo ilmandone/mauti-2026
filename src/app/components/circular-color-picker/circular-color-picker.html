@@ -18,20 +18,20 @@
 </div>
 
 <label class="value">
-  Luminosità
+  Brightness
   <input type="range" min="0" max="100" [value]="hsv().v * 100"
          (input)="setValue(+$any($event.target).value / 100)" />
 </label>
 
 <div class="swatches">
   <div class="swatch" [style.background]="color()"
-       [style.color]="readableOn(color())">
+       [style.color]="selectedTextColor()">
     <strong>{{ color() }}</strong>
-    <span>Selezionato</span>
+<!--    <span>Selezionato</span>-->
   </div>
   <div class="swatch" [style.background]="complement()"
-       [style.color]="readableOn(complement())">
+       [style.color]="complementTextColor()">
     <strong>{{ complement() }}</strong>
-    <span>Speculare · contrasto {{ contrast() }}:1</span>
+<!--    <span>Speculare · contrasto {{ contrast() }}:1</span>-->
   </div>
 </div>
