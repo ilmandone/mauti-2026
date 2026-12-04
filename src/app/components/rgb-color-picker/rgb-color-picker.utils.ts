@@ -17,6 +17,12 @@ export interface ColorSelection {
   complementOklch: string;
 }
 
+const OKLCH_NUMBER = '[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:e[+-]?\\d+)?';
+const OKLCH_PATTERN = new RegExp(
+  `^oklch\\(\\s*(${OKLCH_NUMBER}%?)\\s+(${OKLCH_NUMBER}%?)\\s+(${OKLCH_NUMBER})(deg|grad|rad|turn)?\\s*\\)$`,
+  'i',
+);
+
 export function parseHex(hex: string): RGB | null {
   const match = /^#?([\da-f]{6})$/i.exec(hex.trim());
   if (!match) return null;
@@ -30,63 +36,60 @@ export function parseHex(hex: string): RGB | null {
 }
 
 export function parseOklch(value: string): RGB | null {
-  const number = '[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:e[+-]?\\d+)?';
-  const pattern = new RegExp(
-    `^oklch\\(\\s*(${number}%?)\\s+(${number}%?)\\s+(${number}(?:deg|grad|rad|turn)?)\\s*\\)$`,
-    'i',
-  );
-  const match = pattern.exec(value.trim());
+  const match = OKLCH_PATTERN.exec(value.trim());
   if (!match) return null;
 
   const lightnessValue = Number.parseFloat(match[1]);
   const lightness = match[1].endsWith('%') ? lightnessValue / 100 : lightnessValue;
   const chromaValue = Number.parseFloat(match[2]);
   const chroma = match[2].endsWith('%') ? chromaValue * 0.004 : chromaValue;
-  let hue = Number.parseFloat(match[3]);
-  const hueUnit = match[3].match(/[a-z]+$/i)?.[0].toLowerCase();
+  const hue = Number.parseFloat(match[3]);
+  const hueUnit = match[4]?.toLowerCase();
 
-  if (
-    !Number.isFinite(lightness) ||
-    !Number.isFinite(chroma) ||
-    !Number.isFinite(hue)
-  ) {
+  if (!Number.isFinite(lightness) || !Number.isFinite(chroma) || !Number.isFinite(hue)) {
     return null;
   }
 
-  if (hueUnit === 'grad') hue *= 0.9;
-  else if (hueUnit === 'rad') hue = (hue * 180) / Math.PI;
-  else if (hueUnit === 'turn') hue *= 360;
-
   const clampedLightness = Math.max(0, Math.min(1, lightness));
   const clampedChroma = Math.max(0, chroma);
-  const radians = (((hue % 360) + 360) % 360 * Math.PI) / 180;
+  const radians = hueToRadians(hue, hueUnit);
   const a = clampedChroma * Math.cos(radians);
   const b = clampedChroma * Math.sin(radians);
 
-  const l = (clampedLightness + 0.3963377774 * a + 0.2158037573 * b) ** 3;
-  const m = (clampedLightness - 0.1055613458 * a - 0.0638541728 * b) ** 3;
-  const s = (clampedLightness - 0.0894841775 * a - 1.291485548 * b) ** 3;
-
-  const toSrgbChannel = (linear: number): number => {
-    const channel =
-      linear <= 0.0031308 ? 12.92 * linear : 1.055 * linear ** (1 / 2.4) - 0.055;
-    return Math.round(Math.max(0, Math.min(1, channel)) * 255);
-  };
+  const lmsL = (clampedLightness + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const lmsM = (clampedLightness - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const lmsS = (clampedLightness - 0.0894841775 * a - 1.291485548 * b) ** 3;
 
   return {
-    r: toSrgbChannel(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
-    g: toSrgbChannel(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
-    b: toSrgbChannel(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s),
+    r: toSrgbChannel(4.0767416621 * lmsL - 3.3077115913 * lmsM + 0.2309699292 * lmsS),
+    g: toSrgbChannel(-1.2684380046 * lmsL + 2.6097574011 * lmsM - 0.3413193965 * lmsS),
+    b: toSrgbChannel(-0.0041960863 * lmsL - 0.7034186147 * lmsM + 1.707614701 * lmsS),
   };
 }
 
-export function rgbToHex({r, g, b}: RGB): string {
-  return `#${[r, g, b]
-    .map(channel => Math.round(Math.max(0, Math.min(255, channel))).toString(16).padStart(2, '0'))
-    .join('')}`;
+function hueToRadians(hue: number, unit: string | undefined): number {
+  if (unit === 'grad') return ((hue % 400) * Math.PI) / 200;
+  if (unit === 'rad') return hue % (2 * Math.PI);
+  if (unit === 'turn') return (hue % 1) * 2 * Math.PI;
+  return ((hue % 360) * Math.PI) / 180;
 }
 
-export function rgbToHsl({r, g, b}: RGB): HSL {
+function toSrgbChannel(linear: number): number {
+  const channel = linear <= 0.0031308 ? 12.92 * linear : 1.055 * linear ** (1 / 2.4) - 0.055;
+  return Math.round(Math.max(0, Math.min(1, channel)) * 255);
+}
+
+export function rgbToHex({ r, g, b }: RGB): string {
+  return `#${toHexChannel(r)}${toHexChannel(g)}${toHexChannel(b)}`;
+}
+
+function toHexChannel(channel: number): string {
+  return Math.round(Math.max(0, Math.min(255, channel)))
+    .toString(16)
+    .padStart(2, '0');
+}
+
+export function rgbToHsl({ r, g, b }: RGB): HSL {
   const red = r / 255;
   const green = g / 255;
   const blue = b / 255;
@@ -95,7 +98,7 @@ export function rgbToHsl({r, g, b}: RGB): HSL {
   const difference = max - min;
   const lightness = (max + min) / 2;
 
-  if (difference === 0) return {h: 0, s: 0, l: lightness};
+  if (difference === 0) return { h: 0, s: 0, l: lightness };
 
   const saturation = difference / (1 - Math.abs(2 * lightness - 1));
   let hue: number;
@@ -103,13 +106,13 @@ export function rgbToHsl({r, g, b}: RGB): HSL {
   else if (max === green) hue = (blue - red) / difference + 2;
   else hue = (red - green) / difference + 4;
 
-  return {h: (hue * 60 + 360) % 360, s: saturation, l: lightness};
+  return { h: (hue * 60 + 360) % 360, s: saturation, l: lightness };
 }
 
-function hslToRgb({h, s, l}: HSL): RGB {
+function _hslToRgb({ h, s, l }: HSL): RGB {
   const hue = ((h % 360) + 360) % 360;
   const chroma = (1 - Math.abs(2 * l - 1)) * s;
-  const x = chroma * (1 - Math.abs((hue / 60) % 2 - 1));
+  const x = chroma * (1 - Math.abs(((hue / 60) % 2) - 1));
   const offset = l - chroma / 2;
   let channels: [number, number, number];
 
@@ -129,18 +132,18 @@ function hslToRgb({h, s, l}: HSL): RGB {
 
 export function complementaryHslColor(rgb: RGB): RGB {
   const hsl = rgbToHsl(rgb);
-  return hslToRgb({...hsl, h: (hsl.h + 180) % 360});
+  return _hslToRgb({ ...hsl, h: (hsl.h + 180) % 360 });
 }
 
-function linearize(channel: number): number {
+function _linearize(channel: number): number {
   const value = channel / 255;
   return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
 }
 
-export function rgbToOklch({r, g, b}: RGB): string {
-  const red = linearize(r);
-  const green = linearize(g);
-  const blue = linearize(b);
+export function rgbToOklch({ r, g, b }: RGB): string {
+  const red = _linearize(r);
+  const green = _linearize(g);
+  const blue = _linearize(b);
 
   const l = Math.cbrt(0.4122214708 * red + 0.5363325363 * green + 0.0514459929 * blue);
   const m = Math.cbrt(0.2119034982 * red + 0.6806995451 * green + 0.1073969566 * blue);
@@ -150,12 +153,11 @@ export function rgbToOklch({r, g, b}: RGB): string {
   const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
   const bAxis = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
   const chroma = Math.hypot(a, bAxis);
-  const hue = chroma < 0.000001 ? 0 : (Math.atan2(bAxis, a) * 180 / Math.PI + 360) % 360;
+  const hue = chroma < 0.000001 ? 0 : ((Math.atan2(bAxis, a) * 180) / Math.PI + 360) % 360;
 
   return `oklch(${(lightness * 100).toFixed(1)}% ${chroma.toFixed(3)} ${hue.toFixed(1)})`;
 }
 
-export function relativeLuminance({r, g, b}: RGB): number {
-  const [red, green, blue] = [r, g, b].map(linearize);
-  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+export function relativeLuminance({ r, g, b }: RGB): number {
+  return 0.2126 * _linearize(r) + 0.7152 * _linearize(g) + 0.0722 * _linearize(b);
 }
