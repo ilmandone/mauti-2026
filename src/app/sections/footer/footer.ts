@@ -1,5 +1,5 @@
 import {Component, computed, inject} from '@angular/core';
-import {ThemeSelector} from '../theme-selector/theme-selector';
+import {ThemeSelector} from '../../components/theme-selector/theme-selector';
 import {RouterLink} from '@angular/router';
 import {MainState} from '../../state/main.state';
 
