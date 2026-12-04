@@ -15,8 +15,6 @@ export class ThemeSelector {
   private _dialog = inject(Dialog);
 
   protected openDialog() {
-    const dialogRef = this._dialog.open(ThemeSelectorDialog);
-
-
+    this._dialog.open(ThemeSelectorDialog);
   }
 }
