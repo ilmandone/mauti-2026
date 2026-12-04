@@ -29,6 +29,57 @@ export function parseHex(hex: string): RGB | null {
   };
 }
 
+export function parseOklch(value: string): RGB | null {
+  const number = '[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:e[+-]?\\d+)?';
+  const pattern = new RegExp(
+    `^oklch\\(\\s*(${number}%?)\\s+(${number}%?)\\s+(${number}(?:deg|grad|rad|turn)?)\\s*\\)$`,
+    'i',
+  );
+  const match = pattern.exec(value.trim());
+  if (!match) return null;
+
+  const lightnessValue = Number.parseFloat(match[1]);
+  const lightness = match[1].endsWith('%') ? lightnessValue / 100 : lightnessValue;
+  const chromaValue = Number.parseFloat(match[2]);
+  const chroma = match[2].endsWith('%') ? chromaValue * 0.004 : chromaValue;
+  let hue = Number.parseFloat(match[3]);
+  const hueUnit = match[3].match(/[a-z]+$/i)?.[0].toLowerCase();
+
+  if (
+    !Number.isFinite(lightness) ||
+    !Number.isFinite(chroma) ||
+    !Number.isFinite(hue)
+  ) {
+    return null;
+  }
+
+  if (hueUnit === 'grad') hue *= 0.9;
+  else if (hueUnit === 'rad') hue = (hue * 180) / Math.PI;
+  else if (hueUnit === 'turn') hue *= 360;
+
+  const clampedLightness = Math.max(0, Math.min(1, lightness));
+  const clampedChroma = Math.max(0, chroma);
+  const radians = (((hue % 360) + 360) % 360 * Math.PI) / 180;
+  const a = clampedChroma * Math.cos(radians);
+  const b = clampedChroma * Math.sin(radians);
+
+  const l = (clampedLightness + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m = (clampedLightness - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (clampedLightness - 0.0894841775 * a - 1.291485548 * b) ** 3;
+
+  const toSrgbChannel = (linear: number): number => {
+    const channel =
+      linear <= 0.0031308 ? 12.92 * linear : 1.055 * linear ** (1 / 2.4) - 0.055;
+    return Math.round(Math.max(0, Math.min(1, channel)) * 255);
+  };
+
+  return {
+    r: toSrgbChannel(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
+    g: toSrgbChannel(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
+    b: toSrgbChannel(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s),
+  };
+}
+
 export function rgbToHex({r, g, b}: RGB): string {
   return `#${[r, g, b]
     .map(channel => Math.round(Math.max(0, Math.min(255, channel))).toString(16).padStart(2, '0'))
