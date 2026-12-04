@@ -1,6 +1,6 @@
 <section class="picker" aria-labelledby="picker-title">
   <header class="picker__header">
-    <h2 id="picker-title" class="text-xl">Theme customization</h2>
+    <h2 id="picker-title" class="visually-hidden">Theme customization</h2>
   </header>
 
   <div class="plane-layout">
@@ -33,7 +33,7 @@
     Freccia sinistra e destra per il rosso, freccia su e giù per il verde. Tieni premuto Maiusc per passi di dieci.
   </p>
 
-  <label class="grid gap-x-0.5 mt-2 blue-control">
+  <label class="grid gap-x-0.5 mt-5 mb-3 blue-control">
     <input
       class="appearance-none w-full h-3 m-0 rounded-[999px] cursor-pointer"
       type="range"
@@ -47,20 +47,23 @@
     />
   </label>
 
-  <div class="swatches" role="group" aria-label="Valori del colore e del complementare">
-    <article class="swatch" [style.background-color]="selection().hex" [style.color]="selectedTextColor()">
-      <h3>Colore selezionato</h3>
-      <p class="swatch__format">HEX</p>
-      <output>{{ selection().hex }}</output>
-      <p class="swatch__format">OKLCH</p>
-      <output>{{ selection().oklch }}</output>
+  <div class="mt-4 px-0.5 grid grid-cols-2 gap-5" role="group" aria-label="Valori del colore e del complementare">
+
+    <article class="p-3 rounded flex flex-col justify-end" [style.background-color]="selection().hex" [style.color]="selectedTextColor()">
+      <h3 class="visually-hidden">Colore selezionato</h3>
+      <p class="visually-hidden">HEX</p>
+      <output class="font-semibold text-[0.625rem] opacity-60">{{ selection().hex }}</output>
+      <p class="visually-hidden">OKLCH</p>
+      <output class="font-semibold text-[0.625rem] opacity-60">{{ selection().oklch }}</output>
     </article>
-    <article class="swatch" [style.background-color]="selection().complementHex" [style.color]="complementTextColor()">
-      <h3>Complementare · HSL +180°</h3>
-      <p class="swatch__format">HEX</p>
-      <output>{{ selection().complementHex }}</output>
-      <p class="swatch__format">OKLCH</p>
-      <output>{{ selection().complementOklch }}</output>
+
+    <article class="p-3 rounded flex flex-col justify-end" [style.background-color]="selection().complementHex" [style.color]="complementTextColor()">
+      <h3 class="visually-hidden">Complementare · HSL +180°</h3>
+      <p class="visually-hidden">HEX</p>
+      <output class="font-semibold text-[0.625rem] opacity-60">{{ selection().complementHex }}</output>
+      <p class="visually-hidden">OKLCH</p>
+      <output class="font-semibold text-[0.625rem] opacity-60">{{ selection().complementOklch }}</output>
     </article>
+
   </div>
 </section>

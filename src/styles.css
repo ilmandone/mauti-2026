@@ -15,3 +15,13 @@
   --mauti-secondary: oklch(90.5% 0.155 194.8);
   --mauti-neutral: oklch(87.2% 0.009 258.3);
 }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
