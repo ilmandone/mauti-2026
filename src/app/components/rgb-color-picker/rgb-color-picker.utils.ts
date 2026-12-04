@@ -1,0 +1,110 @@
+export interface RGB {
+  r: number;
+  g: number;
+  b: number;
+}
+
+interface HSL {
+  h: number;
+  s: number;
+  l: number;
+}
+
+export interface ColorSelection {
+  hex: string;
+  oklch: string;
+  complementHex: string;
+  complementOklch: string;
+}
+
+export function parseHex(hex: string): RGB | null {
+  const match = /^#?([\da-f]{6})$/i.exec(hex.trim());
+  if (!match) return null;
+
+  const value = Number.parseInt(match[1], 16);
+  return {
+    r: (value >> 16) & 255,
+    g: (value >> 8) & 255,
+    b: value & 255,
+  };
+}
+
+export function rgbToHex({r, g, b}: RGB): string {
+  return `#${[r, g, b]
+    .map(channel => Math.round(Math.max(0, Math.min(255, channel))).toString(16).padStart(2, '0'))
+    .join('')}`;
+}
+
+export function rgbToHsl({r, g, b}: RGB): HSL {
+  const red = r / 255;
+  const green = g / 255;
+  const blue = b / 255;
+  const max = Math.max(red, green, blue);
+  const min = Math.min(red, green, blue);
+  const difference = max - min;
+  const lightness = (max + min) / 2;
+
+  if (difference === 0) return {h: 0, s: 0, l: lightness};
+
+  const saturation = difference / (1 - Math.abs(2 * lightness - 1));
+  let hue: number;
+  if (max === red) hue = ((green - blue) / difference) % 6;
+  else if (max === green) hue = (blue - red) / difference + 2;
+  else hue = (red - green) / difference + 4;
+
+  return {h: (hue * 60 + 360) % 360, s: saturation, l: lightness};
+}
+
+function hslToRgb({h, s, l}: HSL): RGB {
+  const hue = ((h % 360) + 360) % 360;
+  const chroma = (1 - Math.abs(2 * l - 1)) * s;
+  const x = chroma * (1 - Math.abs((hue / 60) % 2 - 1));
+  const offset = l - chroma / 2;
+  let channels: [number, number, number];
+
+  if (hue < 60) channels = [chroma, x, 0];
+  else if (hue < 120) channels = [x, chroma, 0];
+  else if (hue < 180) channels = [0, chroma, x];
+  else if (hue < 240) channels = [0, x, chroma];
+  else if (hue < 300) channels = [x, 0, chroma];
+  else channels = [chroma, 0, x];
+
+  return {
+    r: Math.round((channels[0] + offset) * 255),
+    g: Math.round((channels[1] + offset) * 255),
+    b: Math.round((channels[2] + offset) * 255),
+  };
+}
+
+export function complementaryHslColor(rgb: RGB): RGB {
+  const hsl = rgbToHsl(rgb);
+  return hslToRgb({...hsl, h: (hsl.h + 180) % 360});
+}
+
+function linearize(channel: number): number {
+  const value = channel / 255;
+  return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+}
+
+export function rgbToOklch({r, g, b}: RGB): string {
+  const red = linearize(r);
+  const green = linearize(g);
+  const blue = linearize(b);
+
+  const l = Math.cbrt(0.4122214708 * red + 0.5363325363 * green + 0.0514459929 * blue);
+  const m = Math.cbrt(0.2119034982 * red + 0.6806995451 * green + 0.1073969566 * blue);
+  const s = Math.cbrt(0.0883024619 * red + 0.2817188376 * green + 0.6299787005 * blue);
+
+  const lightness = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+  const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const bAxis = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  const chroma = Math.hypot(a, bAxis);
+  const hue = chroma < 0.000001 ? 0 : (Math.atan2(bAxis, a) * 180 / Math.PI + 360) % 360;
+
+  return `oklch(${(lightness * 100).toFixed(1)}% ${chroma.toFixed(3)} ${hue.toFixed(1)})`;
+}
+
+export function relativeLuminance({r, g, b}: RGB): number {
+  const [red, green, blue] = [r, g, b].map(linearize);
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}

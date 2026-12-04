@@ -1,21 +1,19 @@
-import {afterNextRender, Component, inject, signal} from '@angular/core';
+import {Component, signal} from '@angular/core';
 import {RouterOutlet} from '@angular/router';
-import {LucideFileText} from '@lucide/angular';
-import {ThemeService} from './services/theme.service';
+import {Header} from './components/header/header';
+import {Footer} from './components/footer/footer';
 
 @Component({
-  imports: [RouterOutlet, LucideFileText],
+  imports: [RouterOutlet, Header, Footer],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
+  host: {
+    '[class]': "'relative block w-svw h-screen p-6 md:p-10 lg:p-14 overflow-y-auto overflow-x-hidden'"
+
+  }
+
 })
 export class App {
-  readonly themeService = inject(ThemeService)
   protected readonly title = signal('mauti-2026');
-
-  constructor() {
-    afterNextRender(() => {
-      window.setTimeout(() => {this.themeService.setColor('mauti-red', 'green')}, 2000)
-    })
-  }
 }
