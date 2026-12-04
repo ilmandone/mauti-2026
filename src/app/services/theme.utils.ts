@@ -1,9 +1,9 @@
 // export type ThemeColorKey = 'mauti-red' | 'mauti-cyan' | 'mauti-gray';
 
 export enum ThemeColorKey {
-  PRIMARY = 'mauti-red',
-  SECONDARY = 'mauti-cyan',
-  NEUTRAL = 'mauti-gray',
+  PRIMARY = 'mauti-primary',
+  SECONDARY = 'mauti-secondary',
+  NEUTRAL = 'mauti-neutral',
 }
 export const THEME_DEFAULT_VALUES = new Map<ThemeColorKey, string>([
   [ThemeColorKey.PRIMARY, 'oklch(58.7% 0.237 23.7)'],
