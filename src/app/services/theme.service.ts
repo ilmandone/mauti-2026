@@ -1,29 +1,45 @@
-import {DOCUMENT} from '@angular/common';
-import {inject, Service} from '@angular/core';
-import {ThemeColorKey} from './theme.utils';
-
+import { DOCUMENT } from '@angular/common';
+import { inject, Service, signal } from '@angular/core';
+import { ThemeColorKey } from './theme.utils';
 
 @Service()
 export class ThemeService {
   private root = inject(DOCUMENT).documentElement;
 
-  /**
-   * Set a mauti theme color
-   * @param key - Color key (es. 'mauti-red').
-   * @param hexValue - CSS value (es. '#ff0000' o 'oklch(...)').
-   */
-  setColor(key: ThemeColorKey, hexValue: string): void {
-    this.root.style.setProperty(`--${key}`, hexValue);
+  private _currentColors = signal<Record<ThemeColorKey, string | null>>({
+    [ThemeColorKey.PRIMARY]: null,
+    [ThemeColorKey.SECONDARY]: null,
+    [ThemeColorKey.NEUTRAL]: null,
+  });
+
+  constructor() {
+    this._initialColors();
   }
 
   /**
-   * Get the current theme color value
-   * @param key - Color key.
+   * Get current whole colors values
    * @returns Return the CSS value set in :root or null
    */
+  get colors() {
+    return this._currentColors.asReadonly();
+  }
+
+  /**
+   * Return current value of a specific color
+   * @param key
+   */
   getColor(key: ThemeColorKey): string | null {
-    const styles = this.root.style;
-    return styles.getPropertyValue(`--${key}`) || null;
+    return this._currentColors()[key];
+  }
+
+  /**
+   * Set the hex value for a mauti theme color
+   * @param key - Color key (es. 'mauti-red').
+   * @param value - CSS value (es. '#ff0000' o 'oklch(...)').
+   */
+  setColor(key: ThemeColorKey, value: string): void {
+    this.root.style.setProperty(`--${key}`, value);
+    this._currentColors.update((colors) => ({ ...colors, [key]: value }));
   }
 
   /**
@@ -42,8 +58,28 @@ export class ThemeService {
    * Remove custom values from root to restore initial values
    */
   reset(): void {
-    this.root.style.removeProperty('--mauti-red');
-    this.root.style.removeProperty('--mauti-cyan');
-    this.root.style.removeProperty('--mauti-gray');
+    this.root.style.removeProperty(ThemeColorKey.PRIMARY);
+    this.root.style.removeProperty(ThemeColorKey.SECONDARY);
+    this.root.style.removeProperty(ThemeColorKey.NEUTRAL);
+
+    this._initialColors();
   }
+
+  //#region Privates
+
+  private _initialColors(): void {
+    const computedStyles = this.root.ownerDocument.defaultView?.getComputedStyle(this.root);
+    const getColor = (key: ThemeColorKey) =>
+      computedStyles?.getPropertyValue(`--${key}`).trim() ||
+      this.root.style.getPropertyValue(`--${key}`).trim() ||
+      null;
+
+    this._currentColors.set({
+      [ThemeColorKey.PRIMARY]: getColor(ThemeColorKey.PRIMARY),
+      [ThemeColorKey.SECONDARY]: getColor(ThemeColorKey.SECONDARY),
+      [ThemeColorKey.NEUTRAL]: getColor(ThemeColorKey.NEUTRAL),
+    });
+  }
+
+  //#endregion
 }
