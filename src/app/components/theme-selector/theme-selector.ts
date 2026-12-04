@@ -1,5 +1,4 @@
 import { Component, inject } from '@angular/core';
-import { CircularColorPicker } from '../circular-color-picker/circular-color-picker';
 import { Dialog } from '@angular/cdk/dialog';
 import { ThemeSelectorDialog } from './theme-selector-dialog/theme-selector-dialog';
 
