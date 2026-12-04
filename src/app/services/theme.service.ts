@@ -34,7 +34,7 @@ export class ThemeService {
 
   /**
    * Set the hex value for a mauti theme color
-   * @param key - Color key (es. 'mauti-red').
+   * @param key - Color key (es. 'mauti-primary').
    * @param value - CSS value (es. '#ff0000' o 'oklch(...)').
    */
   setColor(key: ThemeColorKey, value: string): void {

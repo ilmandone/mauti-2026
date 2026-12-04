@@ -5,9 +5,9 @@
 
 @theme {
   --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
-  --color-mauti-red: var(--mauti-primary);
-  --color-mauti-cyan: var(--mauti-secondary);
-  --color-mauti-gray: var(--mauti-neutral);
+  --color-mauti-primary: var(--mauti-primary);
+  --color-mauti-secondary: var(--mauti-secondary);
+  --color-mauti-neutral: var(--mauti-neutral);
 }
 
 :root {
