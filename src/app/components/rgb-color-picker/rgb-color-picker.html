@@ -1,7 +1,6 @@
 <section class="picker" aria-labelledby="picker-title">
   <header class="picker__header">
-    <h2 id="picker-title">Selettore RGB</h2>
-    <p>Regola il rosso e il verde sul piano, poi scegli il blu.</p>
+    <h2 id="picker-title" class="text-xl">Theme customization</h2>
   </header>
 
   <div class="plane-layout">
@@ -34,15 +33,9 @@
     Freccia sinistra e destra per il rosso, freccia su e giù per il verde. Tieni premuto Maiusc per passi di dieci.
   </p>
 
-  <p class="channels" aria-live="off">
-    <span>R {{ rgb().r }}</span>
-    <span>G {{ rgb().g }}</span>
-    <span>B {{ rgb().b }}</span>
-  </p>
-
-  <label class="blue-control">
-    <span class="blue-control__label">Blu <output>{{ rgb().b }}</output></span>
+  <label class="grid gap-x-0.5 mt-2 blue-control">
     <input
+      class="appearance-none w-full h-3 m-0 rounded-[999px] cursor-pointer"
       type="range"
       min="0"
       max="255"
