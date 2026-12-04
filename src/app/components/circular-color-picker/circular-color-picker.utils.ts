@@ -1,4 +1,3 @@
-/** Contrasto minimo (WCAG AA, testo normale) del colore speculare su sfondo bianco. */
 const MIN_CONTRAST = 2.5;
 
 export interface HSV {

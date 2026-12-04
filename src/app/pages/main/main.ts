@@ -8,4 +8,4 @@ import { Component } from '@angular/core';
 })
 class Main {}
 
-export default Main
+export default Main;

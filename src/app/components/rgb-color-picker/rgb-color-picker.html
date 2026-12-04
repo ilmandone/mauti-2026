@@ -1,0 +1,73 @@
+<section class="picker" aria-labelledby="picker-title">
+  <header class="picker__header">
+    <h2 id="picker-title">Selettore RGB</h2>
+    <p>Regola il rosso e il verde sul piano, poi scegli il blu.</p>
+  </header>
+
+  <div class="plane-layout">
+    <div
+      class="color-plane"
+      role="slider"
+      tabindex="0"
+      aria-label="Selezione dei canali rosso e verde"
+      aria-describedby="plane-help"
+      aria-valuemin="0"
+      aria-valuemax="255"
+      [attr.aria-valuenow]="rgb().r"
+      [attr.aria-valuetext]="'Rosso ' + rgb().r + ', verde ' + rgb().g"
+      [style.--blue-channel]="rgb().b"
+      (pointerdown)="onPointerDown($event)"
+      (pointermove)="onPointerMove($event)"
+      (pointerup)="onPointerUp()"
+      (pointercancel)="onPointerUp()"
+      (keydown)="onKeyDown($event)"
+    >
+      <span
+        class="color-plane__thumb"
+        aria-hidden="true"
+        [style.left.%]="thumb().left"
+        [style.top.%]="thumb().top"
+      ></span>
+    </div>
+  </div>
+  <p id="plane-help" class="visually-hidden">
+    Freccia sinistra e destra per il rosso, freccia su e giù per il verde. Tieni premuto Maiusc per passi di dieci.
+  </p>
+
+  <p class="channels" aria-live="off">
+    <span>R {{ rgb().r }}</span>
+    <span>G {{ rgb().g }}</span>
+    <span>B {{ rgb().b }}</span>
+  </p>
+
+  <label class="blue-control">
+    <span class="blue-control__label">Blu <output>{{ rgb().b }}</output></span>
+    <input
+      type="range"
+      min="0"
+      max="255"
+      step="1"
+      [value]="rgb().b"
+      [style.--track]="blueTrack()"
+      [attr.aria-valuetext]="'Blu ' + rgb().b"
+      (input)="onBlueInput($event)"
+    />
+  </label>
+
+  <div class="swatches" role="group" aria-label="Valori del colore e del complementare">
+    <article class="swatch" [style.background-color]="selection().hex" [style.color]="selectedTextColor()">
+      <h3>Colore selezionato</h3>
+      <p class="swatch__format">HEX</p>
+      <output>{{ selection().hex }}</output>
+      <p class="swatch__format">OKLCH</p>
+      <output>{{ selection().oklch }}</output>
+    </article>
+    <article class="swatch" [style.background-color]="selection().complementHex" [style.color]="complementTextColor()">
+      <h3>Complementare · HSL +180°</h3>
+      <p class="swatch__format">HEX</p>
+      <output>{{ selection().complementHex }}</output>
+      <p class="swatch__format">OKLCH</p>
+      <output>{{ selection().complementOklch }}</output>
+    </article>
+  </div>
+</section>
