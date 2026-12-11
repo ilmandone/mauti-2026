@@ -6,10 +6,14 @@ import { ThemeSelectorDialog } from './theme-selector-dialog/theme-selector-dial
   imports: [],
   selector: 'app-theme-selector',
   template: `
-    <!--Current primary and secondary colors-->
-    <button class="flex gap-x-2 md:gap-x-4 cursor-pointer" (click)="openDialog()">
-      <span class="block relative w-4 h-4 rounded-sm bg-mauti-primary"></span>
-      <span class=" block relative w-4 h-4 rounded-sm bg-mauti-secondary"></span>
+    <button
+      type="button"
+      aria-label="Change theme colors"
+      class="flex gap-x-2 md:gap-x-4 cursor-pointer focus-visible:outline-2"
+      (click)="openDialog()"
+    >
+      <span aria-hidden="true" class="block w-4 h-4 rounded-sm bg-mauti-primary"></span>
+      <span aria-hidden="true" class="block w-4 h-4 rounded-sm bg-mauti-secondary"></span>
     </button>
   `,
   host: {
@@ -20,6 +24,8 @@ export class ThemeSelector {
   private _dialog = inject(Dialog);
 
   protected openDialog() {
-    this._dialog.open(ThemeSelectorDialog);
+    this._dialog.open(ThemeSelectorDialog, {
+      backdropClass: 'cdk-overlay-transparent-backdrop',
+    });
   }
 }
