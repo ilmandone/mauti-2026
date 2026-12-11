@@ -5,9 +5,9 @@ import { Component, input } from '@angular/core';
   selector: 'app-dialog',
   templateUrl: './dialog.html',
   host: {
-    '[class]': '`relative block w-[90svw] ${maxWidth()}`',
+    '[class]': '`relative block max-w-[90svw] ${extraClass()}`',
   },
 })
 export class Dialog {
-  maxWidth = input<string>('max-w-md');
+  extraClass = input<string>('');
 }
