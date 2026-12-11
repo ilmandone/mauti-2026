@@ -5,8 +5,7 @@ import { Component, input } from '@angular/core';
   selector: 'app-dialog',
   templateUrl: './dialog.html',
   host: {
-    '[class]':
-      '`relative block p-5 w-[90svw] ${maxWidth()} rounded-sm backdrop-blur-xl backdrop-invert-10`',
+    '[class]': '`relative block w-[90svw] ${maxWidth()}`',
   },
 })
 export class Dialog {
