@@ -1,4 +1,11 @@
 <!--<div [class]="`p-4 bg-white w-[90svw] ${maxWidth()} rounded-sm`"></div>-->
-<app-dialog>
+<app-dialog [extraClass]="'w-[80svw]'">
+  <div class="w-full h-full bg-red-600">
+    <div class="flex gap-x-4 justify-between" role="group">
+      <app-theme-color-part/>
+      <app-theme-color-part/>
+      <app-theme-color-part/>
+    </div>
 
+  </div>
 </app-dialog>
