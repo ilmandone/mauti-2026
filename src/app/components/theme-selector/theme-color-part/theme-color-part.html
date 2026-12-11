@@ -1,1 +1,13 @@
-<input type="number" min="0" max="255"/>
+<input
+  class="[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+  type="number"
+  inputmode="numeric"
+  [min]="minValue"
+  [max]="maxValue"
+  step="1"
+  [attr.aria-label]="label()"
+  [value]="value()"
+  [disabled]="disabled()"
+  (input)="onInput($event)"
+  (blur)="onBlur($event)"
+/>

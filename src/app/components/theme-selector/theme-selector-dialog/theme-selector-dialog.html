@@ -1,10 +1,10 @@
 <!--<div [class]="`p-4 bg-white w-[90svw] ${maxWidth()} rounded-sm`"></div>-->
 <app-dialog [extraClass]="'w-[80svw]'">
   <div class="w-full h-full bg-red-600">
-    <div class="flex gap-x-4 justify-between" role="group">
-      <app-theme-color-part/>
-      <app-theme-color-part/>
-      <app-theme-color-part/>
+    <div class="flex gap-x-4 justify-between" role="group" aria-label="Colore RGB">
+      <app-theme-color-part [(value)]="red" label="Rosso"/>
+      <app-theme-color-part [(value)]="green" label="Verde"/>
+      <app-theme-color-part [(value)]="blue" label="Blu"/>
     </div>
 
   </div>
