@@ -57,3 +57,10 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+
+
+## TODO:
+- completare la modifica del color in base ai valori inseriti nell'input
+- fare in modo che quando si clicca sull'elemento di input ci si posizioni alla fine in modo da dare la possibilità di cancellare gli elementi.
+  In alternativa vediamo se è possibile evidenziare quale dei tre valori stiamo modificando / inserendo.
+- Visualizzare la versione base dei due quadrotti sullo sfondo - colore principale e colore complementare.
