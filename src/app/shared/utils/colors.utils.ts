@@ -4,26 +4,12 @@ export interface RGB {
   b: number;
 }
 
-interface HSL {
-  h: number;
-  s: number;
-  l: number;
-}
-
-export interface ColorSelection {
-  hex: string;
-  oklch: string;
-  complementHex: string;
-  complementOklch: string;
-}
-
 const OKLCH_NUMBER = '[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:e[+-]?\\d+)?';
 const OKLCH_PATTERN = new RegExp(
   `^oklch\\(\\s*(${OKLCH_NUMBER}%?)\\s+(${OKLCH_NUMBER}%?)\\s+(${OKLCH_NUMBER})(deg|grad|rad|turn)?\\s*\\)$`,
   'i',
 );
 const HEX_PATTERN = /^#?([\da-f]{6})$/i;
-
 const TWO_PI = 2 * Math.PI;
 
 /** Fattore di conversione hue -> radianti, per unità. */
@@ -36,6 +22,8 @@ const HUE_TO_RADIANS: Record<string, { period: number; factor: number }> = {
 
 /** Tabella precalcolata sRGB (0-255) -> lineare, evita Math.pow ad ogni chiamata. */
 const SRGB_TO_LINEAR = Float64Array.from({ length: 256 }, (_, i) => computeLinear(i));
+
+//#region Privates
 
 function computeLinear(channel: number): number {
   const value = channel / 255;
@@ -57,7 +45,31 @@ function cube(x: number): number {
   return x * x * x;
 }
 
-export function parseHex(hex: string): RGB | null {
+function hueToRadians(hue: number, unit: string | undefined): number {
+  const { period, factor } = HUE_TO_RADIANS[unit ?? 'deg'];
+  return (hue % period) * factor;
+}
+
+function toSrgbChannel(linear: number): number {
+  const channel = linear <= 0.0031308 ? 12.92 * linear : 1.055 * linear ** (1 / 2.4) - 0.055;
+  return Math.round(clamp(channel, 0, 1) * 255);
+}
+
+function toHexChannel(channel: number): string {
+  return Math.round(clamp(channel, 0, 255))
+    .toString(16)
+    .padStart(2, '0');
+}
+
+//#endregion
+
+//#region Conversion
+
+/**
+ * Convert hex string to RGB values
+ * @param hex
+ */
+export function hexToRGB(hex: string): RGB | null {
   const match = HEX_PATTERN.exec(hex.trim());
   if (!match) return null;
 
@@ -102,44 +114,15 @@ export function parseOklch(value: string): RGB | null {
   };
 }
 
-function hueToRadians(hue: number, unit: string | undefined): number {
-  const { period, factor } = HUE_TO_RADIANS[unit ?? 'deg'];
-  return (hue % period) * factor;
-}
-
-function toSrgbChannel(linear: number): number {
-  const channel = linear <= 0.0031308 ? 12.92 * linear : 1.055 * linear ** (1 / 2.4) - 0.055;
-  return Math.round(clamp(channel, 0, 1) * 255);
-}
-
+/**
+ * Convert RGB value to HEX string
+ * @param param0
+ * @param param0.r
+ * @param param0.g
+ * @param param0.b
+ */
 export function rgbToHex({ r, g, b }: RGB): string {
   return `#${toHexChannel(r)}${toHexChannel(g)}${toHexChannel(b)}`;
-}
-
-function toHexChannel(channel: number): string {
-  return Math.round(clamp(channel, 0, 255))
-    .toString(16)
-    .padStart(2, '0');
-}
-
-export function rgbToHsl({ r, g, b }: RGB): HSL {
-  const red = r / 255;
-  const green = g / 255;
-  const blue = b / 255;
-  const max = Math.max(red, green, blue);
-  const min = Math.min(red, green, blue);
-  const difference = max - min;
-  const lightness = (max + min) / 2;
-
-  if (difference === 0) return { h: 0, s: 0, l: lightness };
-
-  const saturation = difference / (1 - Math.abs(2 * lightness - 1));
-  let hue: number;
-  if (max === red) hue = ((green - blue) / difference) % 6;
-  else if (max === green) hue = (blue - red) / difference + 2;
-  else hue = (red - green) / difference + 4;
-
-  return { h: (hue * 60 + 360) % 360, s: saturation, l: lightness };
 }
 
 /**
@@ -172,6 +155,4 @@ export function rgbToOklch({ r, g, b }: RGB): string {
   return `oklch(${(lightness * 100).toFixed(1)}% ${chroma.toFixed(3)} ${hue.toFixed(1)})`;
 }
 
-export function relativeLuminance({ r, g, b }: RGB): number {
-  return 0.2126 * linearize(r) + 0.7152 * linearize(g) + 0.0722 * linearize(b);
-}
+//#endregion
