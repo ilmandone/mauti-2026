@@ -81,7 +81,7 @@ export function hexToRGB(hex: string): RGB | null {
   };
 }
 
-export function parseOklch(value: string): RGB | null {
+export function RGBtoOklch(value: string): RGB | null {
   const match = OKLCH_PATTERN.exec(value.trim());
   if (!match) return null;
 
