@@ -13,6 +13,9 @@ function clamp(value: number): number {
   imports: [],
   selector: 'app-theme-color-part',
   templateUrl: './theme-color-part.html',
+  host: {
+    '[class]': '`relative block box-border w-48 lg:w-52`',
+  },
 })
 export class ThemeColorPart implements FormValueControl<number> {
   // Models
@@ -21,7 +24,7 @@ export class ThemeColorPart implements FormValueControl<number> {
 
   // Inputs
   readonly disabled = input(false);
-  readonly id = input.required<string>()
+  readonly id = input.required<string>();
   readonly label = input.required<string>();
 
   protected readonly minValue = MIN;
