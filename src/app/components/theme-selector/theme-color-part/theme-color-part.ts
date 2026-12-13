@@ -1,13 +1,6 @@
 import { Component, computed, input, model } from '@angular/core';
 import { FormValueControl } from '@angular/forms/signals';
-
-const MIN = 0;
-const MAX = 255;
-
-/** Limits a number to the [MIN, MAX] integer range. */
-function clamp(value: number): number {
-  return Math.min(MAX, Math.max(MIN, Math.round(value)));
-}
+import { clamp, MAX, MIN } from './theme-color-part.utils';
 
 @Component({
   imports: [],
@@ -68,6 +61,8 @@ export class ThemeColorPart implements FormValueControl<number> {
   /** Value padded with leading zeros to 3 characters, e.g. 1 becomes "001". */
   protected readonly displayedValue = computed(() => String(this.value()).padStart(3, '0'));
 
+  //#region Privates
+
   /**
    * Clamps the raw input value, falling back to the current value when it is not a number.
    * @param raw
@@ -76,4 +71,6 @@ export class ThemeColorPart implements FormValueControl<number> {
   private getCorrectedValue(raw: number): number {
     return clamp(Number.isNaN(raw) ? this.value() : raw);
   }
+
+  //#endregion
 }
