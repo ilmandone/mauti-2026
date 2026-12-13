@@ -1,8 +1,9 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, linkedSignal } from '@angular/core';
 import { Dialog } from '../../dialog/dialog';
-import { ThemeService } from '../../../services/theme.service';
-import { ThemeColorKey } from '../../../services/theme.utils';
+import { ThemeService } from '../../../shared/services/theme.service';
+import { ThemeColorKey } from '../../../shared/services/theme.utils';
 import { ThemeColorPart } from '../theme-color-part/theme-color-part';
+import { RGBtoOklch } from '../../../shared/utils/colors.utils';
 
 @Component({
   imports: [Dialog, ThemeColorPart],
@@ -12,9 +13,17 @@ import { ThemeColorPart } from '../theme-color-part/theme-color-part';
 export class ThemeSelectorDialog {
   private _themeService = inject(ThemeService);
 
-  protected primaryColor = computed(() => this._themeService.getColor(ThemeColorKey.PRIMARY) ?? '');
+  private _primaryColor = computed(() => this._themeService.getColor(ThemeColorKey.PRIMARY) ?? '');
 
-  protected red = signal(0);
-  protected green = signal(0);
-  protected blue = signal(0);
+  private _primaryRGB = computed(() => RGBtoOklch(this._primaryColor()));
+
+  protected red = linkedSignal(() => this._primaryRGB()?.r ?? 0);
+  protected green = linkedSignal(() => this._primaryRGB()?.g ?? 0);
+  protected blue = linkedSignal(() => this._primaryRGB()?.b ?? 0);
+
+  constructor() {
+    effect(() => {
+      console.log(this.red());
+    });
+  }
 }
