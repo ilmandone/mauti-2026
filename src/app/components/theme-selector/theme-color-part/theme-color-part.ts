@@ -1,4 +1,4 @@
-import { Component, input, model } from '@angular/core';
+import { Component, computed, input, model } from '@angular/core';
 import { FormValueControl } from '@angular/forms/signals';
 
 const MIN = 0;
@@ -30,29 +30,50 @@ export class ThemeColorPart implements FormValueControl<number> {
   protected readonly minValue = MIN;
   protected readonly maxValue = MAX;
 
+  /**
+   * Clamp and update value on input
+   * @param event
+   * @protected
+   */
   protected onInput(event: Event): void {
     const element = event.target as HTMLInputElement;
     const raw = element.valueAsNumber;
 
-    // Empty or partial input (e.g. "" or "-"): wait for blur to normalize.
     if (Number.isNaN(raw)) {
       return;
     }
 
-    const corrected = clamp(raw);
+    const corrected = this.getCorrectedValue(raw);
     if (corrected !== raw) {
       element.value = String(corrected);
     }
+
     this.value.set(corrected);
   }
 
+  /**
+   * Clamp and update value on blur
+   * @param event
+   * @protected
+   */
   protected onBlur(event: Event): void {
     const element = event.target as HTMLInputElement;
-    const raw = element.valueAsNumber;
-    const corrected = Number.isNaN(raw) ? clamp(this.value()) : clamp(raw);
+    const corrected = this.getCorrectedValue(element.valueAsNumber);
 
     element.value = String(corrected);
     this.value.set(corrected);
     this.touched.set(true);
+  }
+
+  /** Value padded with leading zeros to 3 characters, e.g. 1 becomes "001". */
+  protected readonly displayedValue = computed(() => String(this.value()).padStart(3, '0'));
+
+  /**
+   * Clamps the raw input value, falling back to the current value when it is not a number.
+   * @param raw
+   * @private
+   */
+  private getCorrectedValue(raw: number): number {
+    return clamp(Number.isNaN(raw) ? this.value() : raw);
   }
 }
