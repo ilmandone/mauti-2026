@@ -15,10 +15,13 @@ function clamp(value: number): number {
   templateUrl: './theme-color-part.html',
 })
 export class ThemeColorPart implements FormValueControl<number> {
+  // Models
   readonly value = model.required<number>();
   readonly touched = model(false);
+
+  // Inputs
   readonly disabled = input(false);
-  /** Accessible name of the field (e.g. "Red"). */
+  readonly id = input.required<string>()
   readonly label = input.required<string>();
 
   protected readonly minValue = MIN;

@@ -2,9 +2,9 @@
 <app-dialog [extraClass]="'w-[80svw]'">
   <div class="w-full h-full bg-red-600">
     <div class="flex gap-x-4 justify-between" role="group" aria-label="Colore RGB">
-      <app-theme-color-part [(value)]="red" label="Rosso"/>
-      <app-theme-color-part [(value)]="green" label="Verde"/>
-      <app-theme-color-part [(value)]="blue" label="Blu"/>
+      <app-theme-color-part [id]="'red-channel'" [(value)]="red" label="Red"/>
+      <app-theme-color-part [id]="'green-channel'" [(value)]="green" label="Green"/>
+      <app-theme-color-part [id]="'blu-channel'" [(value)]="blue" label="Blu"/>
     </div>
 
   </div>
