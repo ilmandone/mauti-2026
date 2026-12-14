@@ -1,17 +1,33 @@
 <app-dialog [extraClass]="'w-[80svw] lg:w-[75svw] 2xl:w-[50svw]'">
   <div class="w-full h-full">
-    <div [class]="`
+    <div
+      [class]="`
       flex
       flex-col gap-y-8 justify-between items-center
       md:gap-y-10
       lg:flex-row lg:gap-y-0
       `"
-      role="group" aria-label="Colore RGB"
+      role="group"
+      aria-label="Colore RGB"
     >
-      <app-theme-color-part [id]="'red-channel'" [(value)]="red" label="Red"/>
-      <app-theme-color-part [id]="'green-channel'" [(value)]="green" label="Green"/>
-      <app-theme-color-part [id]="'blu-channel'" [(value)]="blue" label="Blu"/>
+      <app-theme-color-part
+        [id]="'red-channel'"
+        [value]="rgb().r"
+        (valueChange)="onChannelChange('r', $event)"
+        label="Red"
+      />
+      <app-theme-color-part
+        [id]="'green-channel'"
+        [value]="rgb().g"
+        (valueChange)="onChannelChange('g', $event)"
+        label="Green"
+      />
+      <app-theme-color-part
+        [id]="'blu-channel'"
+        [value]="rgb().b"
+        (valueChange)="onChannelChange('b', $event)"
+        label="Blu"
+      />
     </div>
-
   </div>
 </app-dialog>

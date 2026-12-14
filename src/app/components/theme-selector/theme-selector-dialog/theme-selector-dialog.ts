@@ -1,9 +1,14 @@
-import { Component, computed, effect, inject, linkedSignal } from '@angular/core';
+import { Component, computed, inject, linkedSignal } from '@angular/core';
 import { Dialog } from '../../dialog/dialog';
 import { ThemeService } from '../../../shared/services/theme.service';
 import { ThemeColorKey } from '../../../shared/services/theme.utils';
 import { ThemeColorPart } from '../theme-color-part/theme-color-part';
-import { RGBtoOklch } from '../../../shared/utils/colors.utils';
+import {
+  complementaryOklchColor,
+  OklchToRGB,
+  rgbToOklch,
+  type RGB,
+} from '../../../shared/utils/colors.utils';
 
 @Component({
   imports: [Dialog, ThemeColorPart],
@@ -15,15 +20,21 @@ export class ThemeSelectorDialog {
 
   private _primaryColor = computed(() => this._themeService.getColor(ThemeColorKey.PRIMARY) ?? '');
 
-  private _primaryRGB = computed(() => RGBtoOklch(this._primaryColor()));
+  /** Editable RGB channels, re-synced whenever the primary theme color changes. */
+  protected rgb = linkedSignal<RGB>(() => OklchToRGB(this._primaryColor()) ?? { r: 0, g: 0, b: 0 });
 
-  protected red = linkedSignal(() => this._primaryRGB()?.r ?? 0);
-  protected green = linkedSignal(() => this._primaryRGB()?.g ?? 0);
-  protected blue = linkedSignal(() => this._primaryRGB()?.b ?? 0);
+  protected onChannelChange(channel: keyof RGB, value: number): void {
+    const rgb = { ...this.rgb(), [channel]: value };
 
-  constructor() {
-    effect(() => {
-      console.log(this.red());
-    });
+    this.rgb.set(rgb);
+    this._updatePrimaryColor(rgb);
+  }
+
+  private _updatePrimaryColor(rgb: RGB): void {
+    const primaryColor = rgbToOklch(rgb);
+    const secondaryColor = complementaryOklchColor(primaryColor);
+
+    this._themeService.setColor(ThemeColorKey.PRIMARY, primaryColor);
+    if (secondaryColor) this._themeService.setColor(ThemeColorKey.SECONDARY, secondaryColor);
   }
 }
