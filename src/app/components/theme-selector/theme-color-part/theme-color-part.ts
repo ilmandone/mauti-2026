@@ -31,8 +31,8 @@ export class ThemeColorPart implements FormValueControl<number> {
   protected onInput(event: Event): void {
     const element = event.target as HTMLInputElement;
     const raw = element.valueAsNumber;
-
     if (Number.isNaN(raw)) {
+      this.value.set(0);
       return;
     }
 
