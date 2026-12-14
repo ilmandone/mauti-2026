@@ -1,7 +1,7 @@
 <!--Real input accessible but not visible-->
 <input
   [class]="`
-    w-full p-2 font-mono text-6xl text-center
+    w-full p-2 font-mono text-6xl text-center outline-none
     md:p-3
     lg:text-7xl
     [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none
@@ -15,6 +15,7 @@
   [attr.aria-label]="label()"
   [value]="value()"
   [disabled]="disabled()"
+  (focus)="onFocus($event)"
   (input)="onInput($event)"
   (blur)="onBlur($event)"
 />
