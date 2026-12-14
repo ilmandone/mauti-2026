@@ -1,4 +1,22 @@
-<app-dialog [extraClass]="'w-[80svw] lg:w-[75svw] 2xl:w-[50svw]'">
+<app-dialog [extraClass]="'w-[80svw] lg:w-[75svw] 2xl:w-[50svw] '">
+  <div [class]="`
+    absolute flex justify-between
+    flex-col items-center
+    lg:flex-row lg:w-full
+  `">
+    <div [class]="`
+      bg-mauti-primary
+      w-full h-5/6 -translate-y-1/6
+      md:w-[60svw]
+      lg:w-4/12 lg:h-96 lg:-translate-y-32 lg:translate-x-1/3
+    `"></div>
+    <div [class]="`
+      bg-mauti-secondary
+      w-full h-5/6 translate-y-1/6
+      md:w-[60svw]
+      lg:w-4/12 lg:h-96 lg:-translate-y-32 lg:-translate-x-1/3
+    `"></div>
+  </div>
   <div class="w-full h-full">
     <div
       [class]="`
