@@ -58,9 +58,9 @@ export class ThemeService {
    * Remove custom values from root to restore initial values
    */
   reset(): void {
-    this.root.style.removeProperty(ThemeColorKey.PRIMARY);
-    this.root.style.removeProperty(ThemeColorKey.SECONDARY);
-    this.root.style.removeProperty(ThemeColorKey.NEUTRAL);
+    this.root.style.removeProperty(`--${ThemeColorKey.PRIMARY}`);
+    this.root.style.removeProperty(`--${ThemeColorKey.SECONDARY}`);
+    this.root.style.removeProperty(`--${ThemeColorKey.NEUTRAL}`);
 
     this._initialColors();
   }
