@@ -6,8 +6,8 @@ import { ThemeColorPart } from '../theme-color-part/theme-color-part';
 import {
   complementaryOklchColor,
   OklchToRGB,
-  rgbToOklch,
   type RGB,
+  rgbToOklch,
 } from '../../../shared/utils/colors.utils';
 
 @Component({
