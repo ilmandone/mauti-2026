@@ -24,6 +24,21 @@ export class ThemeColorPart implements FormValueControl<number> {
   protected readonly maxValue = MAX;
 
   /**
+   * Move the cursor to the end of the value on focus.
+   * @param event
+   * @protected
+   */
+  protected onFocus(event: Event): void {
+    const element = event.target as HTMLInputElement;
+
+    setTimeout(() => {
+      const { value } = element;
+      element.value = '';
+      element.value = value;
+    });
+  }
+
+  /**
    * Clamp and update value on input
    * @param event
    * @protected
