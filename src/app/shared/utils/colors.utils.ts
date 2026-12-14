@@ -81,7 +81,7 @@ export function hexToRGB(hex: string): RGB | null {
   };
 }
 
-export function RGBtoOklch(value: string): RGB | null {
+export function OklchToRGB(value: string): RGB | null {
   const match = OKLCH_PATTERN.exec(value.trim());
   if (!match) return null;
 
@@ -114,6 +114,25 @@ export function RGBtoOklch(value: string): RGB | null {
   };
 }
 
+export function complementaryOklchColor(value: string): string | null {
+  const match = OKLCH_PATTERN.exec(value.trim());
+  if (!match) return null;
+
+  const [, lightnessRaw, chromaRaw, hueRaw, unitRaw] = match;
+  const lightness = Number.parseFloat(lightnessRaw);
+  const chroma = Number.parseFloat(chromaRaw);
+  const hue = Number.parseFloat(hueRaw);
+
+  if (![lightness, chroma, hue].every(Number.isFinite)) return null;
+
+  const unit = unitRaw?.toLowerCase() ?? 'deg';
+  const { period } = HUE_TO_RADIANS[unit];
+  const normalizedHue = ((hue % period) + period) % period;
+  const complementaryHue = Number(((normalizedHue + period / 2) % period).toFixed(5));
+
+  return `oklch(${lightnessRaw} ${chromaRaw} ${complementaryHue}${unitRaw ?? ''})`;
+}
+
 /**
  * Convert RGB value to HEX string
  * @param param0
@@ -137,6 +156,10 @@ export function complementaryHslColor({ r, g, b }: RGB): RGB {
   return { r: sum - r, g: sum - g, b: sum - b };
 }
 
+/**
+ * Convert RGB values to an Oklch string.
+ * The precision is high enough for every 8-bit RGB color to survive a round trip through OklchToRGB.
+ */
 export function rgbToOklch({ r, g, b }: RGB): string {
   const red = linearize(r);
   const green = linearize(g);
@@ -152,7 +175,7 @@ export function rgbToOklch({ r, g, b }: RGB): string {
   const chroma = Math.hypot(a, bAxis);
   const hue = chroma < 0.000001 ? 0 : ((Math.atan2(bAxis, a) * 180) / Math.PI + 360) % 360;
 
-  return `oklch(${(lightness * 100).toFixed(1)}% ${chroma.toFixed(3)} ${hue.toFixed(1)})`;
+  return `oklch(${(lightness * 100).toFixed(3)}% ${chroma.toFixed(5)} ${hue.toFixed(3)})`;
 }
 
 //#endregion
