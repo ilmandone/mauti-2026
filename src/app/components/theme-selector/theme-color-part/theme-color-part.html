@@ -20,6 +20,8 @@
   (blur)="onBlur($event)"
 />
 
+@let focused_ = focused();
+
 <!--Cosmetic element to display the value-->
 <div
   aria-hidden="true"
@@ -31,7 +33,18 @@
       lg:text-7xl
       lg:rounded-md
       transition-transform duration-300
-      ${focused() ? 'shadow-xl scale-110 bg-gray-950 text-white' : null }
+      ${focused_ ? 'shadow-xl scale-110 bg-gray-950 text-white' : null }
     `">
   {{displayedValue()}}
 </div>
+
+<!--Plus-->
+@if(focused_) {
+  <div class="absolute -top-10 left-1/2 translate-x-[-50%] text-xl font-bold">+</div>
+}
+
+
+<!--Minus-->
+@if(focused_) {
+  <div class="absolute -bottom-10 left-1/2 translate-x-[-50%] text-2xl font-bold">-</div>
+}
