@@ -1,4 +1,4 @@
-import { Component, computed, input, model } from '@angular/core';
+import { Component, computed, input, model, signal } from '@angular/core';
 import { FormValueControl } from '@angular/forms/signals';
 import { clamp, MAX, MIN } from './theme-color-part.utils';
 
@@ -23,6 +23,8 @@ export class ThemeColorPart implements FormValueControl<number> {
   protected readonly minValue = MIN;
   protected readonly maxValue = MAX;
 
+  protected focused = signal(false)
+
   /**
    * Move the cursor to the end of the value on focus.
    * @param event
@@ -36,6 +38,8 @@ export class ThemeColorPart implements FormValueControl<number> {
       element.value = '';
       element.value = value;
     });
+
+    this.focused.set(true)
   }
 
   /**
@@ -71,6 +75,7 @@ export class ThemeColorPart implements FormValueControl<number> {
     element.value = String(corrected);
     this.value.set(corrected);
     this.touched.set(true);
+    this.focused.set(false)
   }
 
   /** Value padded with leading zeros to 3 characters, e.g. 1 becomes "001". */

@@ -30,6 +30,8 @@
       md:p-3
       lg:text-7xl
       lg:rounded-md
+      transition-transform duration-300
+      ${focused() ? 'shadow-xl scale-110 bg-gray-950 text-white' : null }
     `">
   {{displayedValue()}}
 </div>
