@@ -26,18 +26,15 @@ export class ThemeColorPart implements FormValueControl<number> {
   protected focused = signal(false)
 
   /**
-   * Move the cursor to the end of the value on focus.
+   * Select the whole value on focus, so typing replaces it.
    * @param event
    * @protected
    */
   protected onFocus(event: Event): void {
     const element = event.target as HTMLInputElement;
 
-    setTimeout(() => {
-      const { value } = element;
-      element.value = '';
-      element.value = value;
-    });
+    // Deferred so a mouse click does not collapse the selection right after focus.
+    setTimeout(() => element.select());
 
     this.focused.set(true)
   }
