@@ -25,7 +25,7 @@ describe('ThemeSelectorDialog', () => {
     { channel: 'green', id: '#green-channel', rgbChannel: 'g', value: 100 },
     { channel: 'blue', id: '#blu-channel', rgbChannel: 'b', value: 100 },
   ] as const)(
-    'updates the primary theme color when $channel changes',
+    'updates the primary theme color when $channel changes and the form is submitted',
     async ({ id, rgbChannel, value }) => {
       const initialRgb = OklchToRGB('oklch(50% 0 0)');
       const channelInput = (fixture.nativeElement as HTMLElement).querySelector(
@@ -34,6 +34,13 @@ describe('ThemeSelectorDialog', () => {
 
       channelInput.value = String(value);
       channelInput.dispatchEvent(new Event('input', { bubbles: true }));
+      await fixture.whenStable();
+
+      expect(themeService.getColor(ThemeColorKey.PRIMARY)).toBe('oklch(50% 0 0)');
+
+      (fixture.nativeElement as HTMLElement)
+        .querySelector<HTMLButtonElement>('button[type="submit"]')!
+        .click();
       await fixture.whenStable();
 
       expect(themeService.getColor(ThemeColorKey.PRIMARY)).toBe(
