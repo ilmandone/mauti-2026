@@ -4,11 +4,27 @@
 @import 'tailwindcss';
 
 @theme {
+  /*Fonts*/
   --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono', monospace;
+
+  /*Colors*/
   --color-mauti-primary: var(--mauti-primary);
   --color-mauti-secondary: var(--mauti-secondary);
   --color-mauti-neutral: var(--mauti-neutral);
+
+  /*Animations*/
+  --animate-fade-in: fade-in 300ms ease-out;
+  --animate-fade-out: fade-out 200ms ease-in forwards;
+
+  @keyframes fade-in {
+    from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes fade-out {
+    from { opacity: 1; transform: translateY(0) scale(1); }
+    to   { opacity: 0; transform: translateY(-8px) scale(0.98); }
+  }
 }
 
 :root {
