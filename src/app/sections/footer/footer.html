@@ -1,0 +1,16 @@
+@let isAbout_ = this.isAbout();
+<div
+  [class]="`
+    w-[200svw] p-6 md:p-9 lg:px-14 lg:py-13 flex justify-between transition-transform
+    duration-500 ease-in
+    ${isAbout_ ? 'translate-x-[-100svw]' : ''}`
+  ">
+  <a [routerLink]="'/about'" [tabIndex]="isAbout_ ? -1 : 0">About</a>
+  <app-theme-selector [class]="`
+    pr-6 md:pr-9 lg:pr-14 translate-x-[-50%] transition-all duration-300
+    ${isAbout_ ? 'translate-x-[50%] pr-0 pl-6 md:pl-9 lg:pl-14' : ''}
+  `"/>
+  <a [routerLink]="'/main'" [tabIndex]="isAbout_ ? 0 : -1">Main</a>
+</div>
+
+

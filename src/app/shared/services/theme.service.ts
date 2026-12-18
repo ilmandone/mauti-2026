@@ -58,27 +58,40 @@ export class ThemeService {
    * Remove custom values from root to restore initial values
    */
   reset(): void {
-    this.root.style.removeProperty(ThemeColorKey.PRIMARY);
-    this.root.style.removeProperty(ThemeColorKey.SECONDARY);
-    this.root.style.removeProperty(ThemeColorKey.NEUTRAL);
+    this.root.style.removeProperty(`--${ThemeColorKey.PRIMARY}`);
+    this.root.style.removeProperty(`--${ThemeColorKey.SECONDARY}`);
+    this.root.style.removeProperty(`--${ThemeColorKey.NEUTRAL}`);
 
     this._initialColors();
   }
 
   //#region Privates
 
+  /**
+   * Get the initial applied color value
+   * @description The values came from CSS rules
+   * @private
+   */
   private _initialColors(): void {
+    this._currentColors.set({
+      [ThemeColorKey.PRIMARY]: this._getAppliedColor(ThemeColorKey.PRIMARY),
+      [ThemeColorKey.SECONDARY]: this._getAppliedColor(ThemeColorKey.SECONDARY),
+      [ThemeColorKey.NEUTRAL]: this._getAppliedColor(ThemeColorKey.NEUTRAL),
+    });
+  }
+
+  /**
+   * Retrieve the applied value for a specific theme color key
+   * @param key
+   * @private
+   */
+  private _getAppliedColor(key: ThemeColorKey) {
     const computedStyles = this.root.ownerDocument.defaultView?.getComputedStyle(this.root);
-    const getColor = (key: ThemeColorKey) =>
+    return (
       computedStyles?.getPropertyValue(`--${key}`).trim() ||
       this.root.style.getPropertyValue(`--${key}`).trim() ||
-      null;
-
-    this._currentColors.set({
-      [ThemeColorKey.PRIMARY]: getColor(ThemeColorKey.PRIMARY),
-      [ThemeColorKey.SECONDARY]: getColor(ThemeColorKey.SECONDARY),
-      [ThemeColorKey.NEUTRAL]: getColor(ThemeColorKey.NEUTRAL),
-    });
+      null
+    );
   }
 
   //#endregion

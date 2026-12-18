@@ -43,4 +43,17 @@ describe('ThemeService', () => {
       '#abcdef',
     );
   });
+
+  it('should restore the initial colors on reset', () => {
+    const service = TestBed.inject(ThemeService);
+    const initialColors = service.colors();
+
+    for (const key of Object.values(ThemeColorKey)) service.setColor(key, '#abcdef');
+    service.reset();
+
+    expect(service.colors()).toEqual(initialColors);
+    for (const key of Object.values(ThemeColorKey)) {
+      expect(document.documentElement.style.getPropertyValue(`--${key}`)).toBe('');
+    }
+  });
 });

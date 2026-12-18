@@ -37,7 +37,7 @@ module.exports = defineConfig([
           style: 'kebab-case',
         },
       ],
-      'prettier/prettier': 'error',
+      'prettier/prettier': ['error', { endOfLine: 'lf' }],
     },
   },
   {
@@ -51,7 +51,7 @@ module.exports = defineConfig([
       prettier: eslintPluginPrettier,
     },
     rules: {
-      'prettier/prettier': 'error',
+      'prettier/prettier': ['error', { endOfLine: 'lf' }],
     },
   },
 ]);
